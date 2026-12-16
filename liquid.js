@@ -29,25 +29,49 @@ function createLiquid({ panel, dock, tilt: tiltWanted = false }) {
   panel.prepend(glider);
   panel.classList.add('has-glider');
   let shown = null; // where the glider sits now: { x, y, w, h } in panel coordinates
+  let glide = null; // running slide: { from, start }
 
   const rectOf = (el) => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
-  const frame = (r) => ({ transform: `translate(${r.x}px, ${r.y}px)`, width: `${r.w}px`, height: `${r.h}px` });
+  const place = (r) => {
+    glider.style.transform = `translate(${r.x}px, ${r.y}px)`;
+    glider.style.width = `${r.w}px`;
+    glider.style.height = `${r.h}px`;
+  };
+  const activeItem = () => { const el = panel.querySelector('.dock-item.active'); return el && el.offsetWidth ? el : null; };
+
+  // The slide aims at the active item's live position every frame: items keep
+  // changing size while it runs (the magnification eases off during the page change)
+  function stepGlide(now) {
+    const el = activeItem();
+    if (!el || !glide) { glide = null; syncGlider(false); return; }
+    const t = Math.min(1, (now - glide.start) / 480);
+    const p = 1 - Math.pow(1 - t, 3); // ease out
+    const to = rectOf(el);
+    const from = glide.from;
+    const lerp = (a, b) => a + (b - a) * p;
+    const swell = Math.sin(Math.PI * p); // 0 → 1 → 0: stretch mid-way, settle at the end
+    const w = lerp(from.w, to.w) + swell * Math.min(Math.abs(to.x - from.x) * 0.3, to.w * 0.5);
+    const h = lerp(from.h, to.h) * (1 - swell * 0.08);
+    const cx = lerp(from.x + from.w / 2, to.x + to.w / 2);
+    const cy = lerp(from.y + from.h / 2, to.y + to.h / 2);
+    shown = { x: cx - w / 2, y: cy - h / 2, w, h };
+    place(shown);
+    if (t < 1) requestAnimationFrame(stepGlide);
+    else { glide = null; shown = to; place(to); }
+  }
 
   function syncGlider(animate = false) {
-    const el = panel.querySelector('.dock-item.active');
-    if (!el || !el.offsetWidth) { glider.hidden = true; shown = null; return; }
+    const el = activeItem();
+    if (!el) { glider.hidden = true; shown = null; glide = null; return; }
     glider.hidden = false;
     const to = rectOf(el);
-    if (animate && shown && to.x !== shown.x && !reduce.matches) {
-      const from = shown;
-      // Halfway: a longer, slightly flatter drop between the two items
-      const width = from.w + Math.abs(to.x - from.x) * 0.6;
-      const centre = (from.x + from.w / 2 + to.x + to.w / 2) / 2;
-      const mid = { x: centre - width / 2, y: to.y + to.h * 0.05, w: width, h: to.h * 0.9 };
-      glider.getAnimations().forEach((a) => a.cancel());
-      glider.animate([frame(from), { ...frame(mid), offset: 0.45 }, frame(to)], { duration: 520, easing: 'cubic-bezier(.3, .7, .2, 1)' });
+    if (animate && shown && Math.abs(to.x - shown.x) > 1 && !reduce.matches) {
+      if (!glide) requestAnimationFrame(stepGlide);
+      glide = { from: shown, start: performance.now() };
+      return;
     }
-    Object.assign(glider.style, frame(to));
+    if (glide) return; // the running slide already follows the item
+    place(to);
     shown = to;
   }
   // Item sizes change when the dock is shown, resized or magnified under the mouse (dock.js)
