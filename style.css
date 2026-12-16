@@ -169,7 +169,7 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
 /* ---------- Brand ---------- */
 .brand-mark {
   width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0;
-  background: url("icons/icon.svg?v=2.6.8") center / cover no-repeat;
+  background: url("icons/icon.svg?v=2.6.9") center / cover no-repeat;
   box-shadow: 0 6px 16px rgba(91, 69, 224, .35);
 }
 .brand-mark.lg { width: 44px; height: 44px; border-radius: 11px; }
@@ -308,7 +308,8 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
 }
 .dock-glider[hidden] { display: none; }
 .has-glider .dock-item { z-index: 1; }
-.has-glider .dock-item.active { background: transparent; border-color: transparent; box-shadow: none; }
+/* The glider is the active item's frame; liquid.js holds it on the item being left until the glider is gone */
+.has-glider .dock-item.active:not(.glider-wait), .has-glider .dock-item.glider-hold { background: transparent; border-color: transparent; box-shadow: none; }
 .has-glider .dock-item.active::after { display: none; }
 .dock-item {
   position: relative; flex-shrink: 0;
