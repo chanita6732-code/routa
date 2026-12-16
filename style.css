@@ -169,7 +169,7 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
 /* ---------- Brand ---------- */
 .brand-mark {
   width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0;
-  background: url("icons/icon.svg?v=2.6.7") center / cover no-repeat;
+  background: url("icons/icon.svg?v=2.6.8") center / cover no-repeat;
   box-shadow: 0 6px 16px rgba(91, 69, 224, .35);
 }
 .brand-mark.lg { width: 44px; height: 44px; border-radius: 11px; }
@@ -923,7 +923,7 @@ button.cell:active { transform: scale(.88); }
 @keyframes pageInBack { from { opacity: 0; transform: translateX(calc(var(--page-shift) * -1)); } }
 
 /* ---------- Gooey nav (gooeynav.js) ----------
-   Pressing a dock item or a segmented tab pulls a ring of particles into a
+   Pressing a segmented tab pulls a ring of particles into a
    pill that fuses with them, then melts back into the item's own style.
    Adapted from React Bits' GooeyNav. Tune here: the particle colours
    --color-1..4 and the pill colour --gooey-pill; counts, distances and

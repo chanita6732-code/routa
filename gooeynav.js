@@ -5,7 +5,7 @@
    (https://reactbits.dev). Same particle options, without React:
 
      const gooey = createGooeyNav({
-       selector: '.dock-item, .segmented button',   // items that get the effect
+       selector: '.segmented button',               // items that get the effect
        particleCount: 15,
        particleDistances: [90, 10],   // px from the centre: where particles start / end
        particleR: 100,                // how much they swirl on the way in
