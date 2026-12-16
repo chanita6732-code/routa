@@ -18,3 +18,13 @@
 **Phone performance.** Re-enable blur on touch devices only for small glass pieces (dock, topbar buttons), with a modest radius; modals are fine since the grid sits under a backdrop. Verify with a Playwright frame-time check at 390px that the dock blur doesn't drop frames badly; if it does, fall back to lower blur or pausing the grid drift behind it.
 
 **Left to the builder.** Exact blur radii, tint percentages, rim gradients, spring curve.
+
+## Part 2 — Liquid motion (approved 2026-12-16)
+
+The owner felt the motion "isn't like iPhone" and picked three behaviours:
+
+1. **Sliding glass indicator** in the dock: one glass blob behind the current page's button replaces the per-button highlight + dot; on page change it stretches toward the new button, then contracts (the "+" button is skipped over).
+2. **Dock shrinks while scrolling down** (smaller, slightly faded, still tappable); returns on scroll up, at the bottom of the page, or on tap.
+3. **Shine follows tilt**: the glass highlight on dock, topbar buttons and modals moves with device tilt. Desktop: follows the mouse. Android: on with no prompt. iPhone/iPad: Apple requires a permission prompt, so it's a **switch in Settings → Preferences** (owner chose this over prompting on first tap); the prompt shows when the switch is turned on.
+
+All three are off under "reduce motion". New file `liquid.js` holds them, wired from `script.js` like the other components.
