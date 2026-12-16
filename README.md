@@ -82,8 +82,8 @@ python3 -m http.server 8080   # แล้วเปิด http://localhost:8080
 
 ทุกครั้งที่ deploy เวอร์ชันใหม่ ให้เปลี่ยนเลขเวอร์ชัน **2 ที่ให้ตรงกัน**:
 
-1. `CACHE` ใน `sw.js` เช่น `routa-v2.6.5`
-2. `?v=` ท้ายชื่อไฟล์ใน `index.html` (8 จุด: `style.css`, `i18n.js`, `shapegrid.js`, `clickspark.js`, `borderglow.js`, `dock.js`, `gooeynav.js`, `script.js`) เช่น `?v=2.6.5`
+1. `CACHE` ใน `sw.js` เช่น `routa-v2.6.6`
+2. `?v=` ท้ายชื่อไฟล์ใน `index.html` (9 จุด: `style.css`, `i18n.js`, `shapegrid.js`, `clickspark.js`, `borderglow.js`, `dock.js`, `liquid.js`, `gooeynav.js`, `script.js`) เช่น `?v=2.6.6`
 
 เลขนี้ทำให้เบราว์เซอร์โหลดไฟล์ชุดใหม่ทั้งชุดพร้อมกัน ไม่เอาหน้าเว็บใหม่ไปใช้กับไฟล์ CSS หรือ JavaScript ตัวเก่าที่เก็บไว้ ซึ่งจะทำให้หน้าเพี้ยน
 
@@ -188,6 +188,7 @@ shapegrid.js            พื้นหลังลายหกเหลี่�
 clickspark.js           ประกายเล็ก ๆ ตรงจุดที่คลิก (แปลงจาก ClickSpark ของ React Bits)
 borderglow.js           ขอบการ์ดเรืองแสงตามเมาส์ (แปลงจาก BorderGlow ของ React Bits; สีและค่าปรับอยู่ใน style.css)
 dock.js                 แถบเมนูลอยด้านล่าง ไอคอนขยายตามเมาส์ (แปลงจาก Dock ของ React Bits)
+liquid.js               การขยับแบบ Liquid Glass: ก้อนกระจกไหลตามหน้าที่เลือก แถบเมนูหดตอนเลื่อนจอ แสงวาวตามเมาส์/การเอียงเครื่อง
 gooeynav.js             เม็ดสีกระจายแล้วรวมตัวตอนกดเมนู/แท็บ (แปลงจาก GooeyNav ของ React Bits; สีอยู่ใน style.css)
 celebrate.js            เอฟเฟกต์ฉลองเล็ก ๆ ตอนทำนิสัยสำเร็จ และพลุกระดาษเบา ๆ เมื่อทำครบทั้งวัน
 sw.js                   Service Worker (ใช้งานออฟไลน์)

@@ -6,7 +6,7 @@
    On every deploy: change the version in CACHE below AND the ?v= on the
    style/script tags in index.html (they must match).
    ========================================================= */
-const CACHE = 'routa-v2.6.5';
+const CACHE = 'routa-v2.6.6';
 const SHELL = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const SHELL = [
   './clickspark.js',
   './borderglow.js',
   './dock.js',
+  './liquid.js',
   './gooeynav.js',
   './celebrate.js',
   './config.js',

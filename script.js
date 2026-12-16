@@ -421,7 +421,7 @@ const LocalDB = {
 };
 
 const Prefs = {
-  data: { theme: 'dark', lang: null, mode: null, lastUser: null, v1Handled: false, installHint: false },
+  data: { theme: 'dark', lang: null, mode: null, lastUser: null, v1Handled: false, installHint: false, tilt: false },
   load() {
     const r = LocalDB.read(PREFS_KEY);
     const v = r.status === 'ok' && r.value && typeof r.value === 'object' ? r.value : {};
@@ -432,6 +432,7 @@ const Prefs = {
       lastUser: v.lastUser && typeof v.lastUser.id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(v.lastUser.id) ? { id: v.lastUser.id, email: str(v.lastUser.email, 320) } : null,
       v1Handled: v.v1Handled === true,
       installHint: v.installHint === true,
+      tilt: v.tilt === true,
     };
   },
   set(patch) { Object.assign(this.data, patch); LocalDB.write(PREFS_KEY, this.data); },
@@ -1394,6 +1395,7 @@ function route() {
     UI.view = next;
     $$('.view').forEach((v) => { v.hidden = v.dataset.view !== UI.view; });
     $$('a[data-view]').forEach((a) => a.classList.toggle('active', a.dataset.view === UI.view));
+    liquid?.syncGlider(true);
     renderHeader();
     renderView();
     window.scrollTo({ top: 0 });
@@ -2018,6 +2020,8 @@ function renderSettings() {
     .map((v) => `<option value="${v}">${escapeHtml(v >= 100 ? t('thresholdAll') : t('thresholdAtLeast', { n: v }))}</option>`).join('');
   thr.value = String(p.streakThreshold);
   $$('#themeChoice button').forEach((b) => b.classList.toggle('active', b.dataset.themeChoice === Prefs.data.theme));
+  $('#tiltRow').hidden = !liquid?.tilt.needsPermission;
+  $('#tiltShine').checked = Prefs.data.tilt;
   $('#dataLead').textContent = Store.mode === 'cloud' ? t('dataLeadCloud') : t('dataLeadLocal');
   const kb = (LocalDB.bytes(NS_PREFIX + Store.ns) / 1024).toFixed(1);
   const s = Store.state;
@@ -2518,6 +2522,7 @@ function adjustGoal(id, delta) {
 
 /* ---------- Background grids (shapegrid.js): sign-in screen + behind every app page ---------- */
 let appDock = null;
+let liquid = null;
 let authGrid = null;
 let appGrid = null;
 const gridColors = () => ({ borderColor: cssVar('--grid-line'), hoverFillColor: cssVar('--grid-hover') });
@@ -3252,6 +3257,15 @@ function bindEvents() {
     Store.updateProfile({ name });
     toast(t('profileSaved'));
   });
+  // iPhone/iPad only: turning this on shows Apple's motion permission prompt
+  $('#tiltShine').addEventListener('change', async (e) => {
+    const box = e.target;
+    if (!box.checked) { liquid?.tilt.disable(); Prefs.set({ tilt: false }); return; }
+    const ok = Boolean(await liquid?.tilt.enable());
+    box.checked = ok;
+    Prefs.set({ tilt: ok });
+    if (!ok) toast(t('tiltDenied'), 'alert');
+  });
   $('#prefsForm').addEventListener('submit', (e) => {
     e.preventDefault();
     Store.updateProfile({ weekStart: Number($('#weekStart').value), streakThreshold: Number($('#streakThreshold').value) });
@@ -3418,6 +3432,8 @@ async function boot() {
   initGrids();
   // Floating navigation that magnifies under the pointer (dock.js)
   if (typeof createDock === 'function') appDock = createDock($('.dock-panel'), { baseItemSize: 50, magnification: 70, distance: 200 });
+  // Liquid glass motion: sliding glider, dock that shrinks while scrolling, shine that follows the mouse or tilt (liquid.js)
+  if (typeof createLiquid === 'function') liquid = createLiquid({ panel: $('.dock-panel'), dock: $('#dock'), tilt: Prefs.data.tilt });
   // Card edges glow toward the pointer (borderglow.js); colours live in style.css
   if (typeof createBorderGlow === 'function') createBorderGlow({ selector: '.card, .auth-card' });
   // Sparks on every click, in the theme's colour (clickspark.js)

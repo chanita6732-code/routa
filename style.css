@@ -7,6 +7,9 @@
 /* The Inter font is embedded in vendor/inter-font.css (works offline and from file://) */
 
 /* ---------- Design tokens ---------- */
+/* Where the glass highlight sits (liquid.js moves it); not inherited, so moving it restyles only the glass */
+@property --shine-x { syntax: "<percentage>"; inherits: false; initial-value: 30%; }
+@property --shine-y { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 :root {
   --font: "Inter", "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", Roboto, "Leelawadee UI", Thonburi, sans-serif;
 
@@ -59,6 +62,7 @@
   --glass-rim: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 -1px 0 rgba(255, 255, 255, .05);
   --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, 0) 45%);
   --glass-blur: blur(16px) saturate(170%);
+  --glass-shine: rgba(255, 255, 255, .13); /* moving highlight (liquid.js) */
   --card-glass: color-mix(in srgb, var(--surface) 86%, transparent); /* cards: barely see-through, text stays crisp */
   --card-rim: inset 0 1px 0 rgba(255, 255, 255, .06);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
@@ -100,6 +104,7 @@
   --skip-stripe: rgba(21, 25, 54, .08);
   --glass-tint: rgba(255, 255, 255, .55);
   --glass-tint-strong: rgba(255, 255, 255, .9);
+  --glass-shine: rgba(255, 255, 255, .75);
   --glass-border: rgba(21, 25, 54, .08);
   --glass-rim: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(21, 25, 54, .04);
   --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 50%);
@@ -164,7 +169,7 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
 /* ---------- Brand ---------- */
 .brand-mark {
   width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0;
-  background: url("icons/icon.svg?v=2.6.5") center / cover no-repeat;
+  background: url("icons/icon.svg?v=2.6.6") center / cover no-repeat;
   box-shadow: 0 6px 16px rgba(91, 69, 224, .35);
 }
 .brand-mark.lg { width: 44px; height: 44px; border-radius: 11px; }
@@ -289,7 +294,22 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
   height: calc(var(--dock-size) + 18px); padding: 0 10px 9px;
   border-radius: 20px; border: 1px solid var(--glass-border);
   box-shadow: var(--glass-rim), var(--shadow-lg);
+  position: relative; transform-origin: 50% 100%;
+  transition: transform .5s var(--spring), opacity .3s;
 }
+/* Scrolling down shrinks the dock a little (liquid.js); it stays tappable */
+.dock.is-compact .dock-panel { transform: scale(.84); opacity: .9; }
+/* Glass blob behind the active item; liquid.js slides it between items */
+.dock-glider {
+  position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
+  border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: var(--glass-sheen), var(--accent-soft);
+  box-shadow: var(--glass-rim), 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.dock-glider[hidden] { display: none; }
+.has-glider .dock-item { z-index: 1; }
+.has-glider .dock-item.active { background: transparent; border-color: transparent; box-shadow: none; }
+.has-glider .dock-item.active::after { display: none; }
 .dock-item {
   position: relative; flex-shrink: 0;
   width: var(--dock-size); height: var(--dock-size);
@@ -321,20 +341,23 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
 @media (max-width: 760px) {
   .dock { bottom: calc(8px + env(safe-area-inset-bottom)); }
   .dock-panel { gap: 6px; padding: 0 8px 7px; height: calc(var(--dock-size) + 14px); border-radius: 18px; }
-  .dock-item { border-radius: 11px; }
+  .dock-item, .dock-glider { border-radius: 11px; }
   .dock-item.active::after { bottom: -6px; }
   .dock-icon { width: 50%; height: 50%; }
 }
 
 /* ---------- Liquid glass (dock, topbar buttons) ----------
    Modals use the same recipe with a denser tint (see Modals). Tokens: --glass-* above. */
+.dock-panel, .theme-btn, .sync-pill, .modal {
+  --shine: radial-gradient(70% 160% at var(--shine-x) var(--shine-y), var(--glass-shine), transparent 70%);
+}
 .dock-panel, .theme-btn, .sync-pill {
-  background: var(--glass-sheen), var(--glass-tint);
+  background: var(--shine), var(--glass-sheen), var(--glass-tint);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
 }
 .theme-btn, .sync-pill { box-shadow: var(--glass-rim); }
 html.lens .dock-panel { -webkit-backdrop-filter: url(#liquid-lens) var(--glass-blur); backdrop-filter: url(#liquid-lens) var(--glass-blur); }
-.topbar .theme-btn:hover, .sync-pill:hover { background: var(--glass-sheen), var(--glass-tint-strong); }
+.topbar .theme-btn:hover, .sync-pill:hover { background: var(--shine), var(--glass-sheen), var(--glass-tint-strong); }
 /* No backdrop blur in this browser: see-through glass would just look faded, so make it nearly solid */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root, :root[data-theme] { --glass-tint: color-mix(in srgb, var(--surface) 94%, transparent); --glass-tint-strong: var(--surface); }
@@ -821,7 +844,7 @@ button.cell:active { transform: scale(.88); }
 .modal {
   width: min(560px, calc(100vw - 32px)); max-height: calc(var(--vh) - 48px);
   padding: 0; border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
-  background: var(--glass-sheen), var(--glass-tint-strong); color: var(--text); box-shadow: var(--glass-rim), var(--shadow-lg);
+  background: var(--shine), var(--glass-sheen), var(--glass-tint-strong); color: var(--text); box-shadow: var(--glass-rim), var(--shadow-lg);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   overflow: hidden;
 }
@@ -872,7 +895,7 @@ button.cell:active { transform: scale(.88); }
     /* Named so it stays above the moving page. Only while a transition runs (route() sets data-nav):
        a named element can't blur what's behind it, so the glass would turn flat */
     html[data-nav] .dock { view-transition-name: dock; }
-    html[data-nav] .dock-panel { background: var(--glass-sheen), var(--glass-tint-strong); }
+    html[data-nav] .dock-panel { background: var(--shine), var(--glass-sheen), var(--glass-tint-strong); }
 
     ::view-transition-old(root), ::view-transition-old(dock) { display: none; }
     ::view-transition-new(root), ::view-transition-new(dock) { animation: none; mix-blend-mode: normal; }
