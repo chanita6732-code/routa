@@ -5,8 +5,8 @@
      liquid.syncGlider(true);   // after the active dock item changed (true = animate)
      liquid.tilt.needsPermission / liquid.tilt.enable() → Promise<boolean> / liquid.tilt.disable()
 
-   1. Glider: one glass blob behind the active dock item. On a page change
-      it stretches toward the new item, then contracts onto it.
+   1. Glider: one glass drop over the active dock item. On a page change it
+      runs along the dock to the new item like a drop of water.
    2. Compact dock: scrolling down shrinks the dock a little; scrolling up,
       reaching the bottom or touching the dock brings it back.
    3. Shine: the highlight on the glass (--shine-x / --shine-y, see style.css)
@@ -30,7 +30,7 @@ function createLiquid({ panel, dock, tilt: tiltWanted = false }) {
   panel.classList.add('has-glider');
   let shown = null; // where the glider sits now: { x, y, w, h } in panel coordinates
   let shownEl = null; // the item it sits on
-  let glide = null; // running slide: { from, fromEl, toEl, start }
+  let glide = null; // running slide: { from, toEl, start }
 
   const rectOf = (el) => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
   const place = (r) => {
@@ -40,38 +40,51 @@ function createLiquid({ panel, dock, tilt: tiltWanted = false }) {
   };
   const activeItem = () => { const el = panel.querySelector('.dock-item.active'); return el && el.offsetWidth ? el : null; };
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
-  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
   const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  // During a slide the item being left keeps the glass look until the glider has
-  // fully left it (glider-hold); the new item keeps its own frame until the glider reaches it (glider-wait)
-  const clearMarks = () => panel.querySelectorAll('.glider-hold, .glider-wait').forEach((el) => el.classList.remove('glider-hold', 'glider-wait'));
+  // While the glider passes over an item that item drops its own frame (glider-over), so the
+  // glider reads as one drop running along the dock; the new item keeps its frame until reached (glider-wait)
+  const clearMarks = () => panel.querySelectorAll('.glider-over, .glider-wait').forEach((el) => el.classList.remove('glider-over', 'glider-wait'));
 
-  // Like a drop of water: the leading edge reaches the new item first while the
-  // trailing edge stays on the old one, then lets go and catches up. Aims at the
-  // live position every frame: item sizes keep changing while the magnification eases off.
+  // Like a drop of water: the leading edge runs ahead, the trailing edge lets go of the
+  // old item a moment later and follows; the drop never grows past MAX_STRETCH items.
+  // Longer jumps take only a little longer. Aims at the live position every frame:
+  // item sizes keep changing while the magnification eases off.
+  const MAX_STRETCH = 1.9;
+  const LAG = 110; // ms the trailing edge waits
   function stepGlide(now) {
     const el = activeItem();
     if (!el || !glide) { glide = null; clearMarks(); syncGlider(false); return; }
     const t = now - glide.start;
-    const lead = easeOut(clamp01(t / 360));
-    const trail = easeInOut(clamp01((t - 120) / 400));
     const from = glide.from;
     const to = rectOf(el);
+    const steps = Math.max(1, Math.abs(to.x - from.x) / (to.w + 6));
+    const run = 200 + 40 * steps; // ms for each edge
+    const lead = easeInOut(clamp01(t / run));
+    const trail = easeInOut(clamp01((t - LAG) / run));
     const lerp = (a, b, p) => a + (b - a) * p;
-    const right = from.x + from.w / 2 <= to.x + to.w / 2;
-    const left = right
-      ? lerp(from.x, to.x, trail) : lerp(from.x, to.x, lead);
-    const end = right
-      ? lerp(from.x + from.w, to.x + to.w, lead) : lerp(from.x + from.w, to.x + to.w, trail);
+    const right = from.x <= to.x;
     const mid = (lead + trail) / 2;
-    const stretch = (end - left) / lerp(from.w, to.w, mid) - 1;
-    const h = lerp(from.h, to.h, mid) * (1 - Math.min(0.14, stretch * 0.1)); // a long drop gets a little thinner
+    const size = lerp(from.w, to.w, mid);
+    let left;
+    let end;
+    if (right) {
+      end = lerp(from.x + from.w, to.x + to.w, lead);
+      left = Math.min(end - size, Math.max(lerp(from.x, to.x, trail), end - size * MAX_STRETCH));
+    } else {
+      left = lerp(from.x, to.x, lead);
+      end = Math.max(left + size, Math.min(lerp(from.x + from.w, to.x + to.w, trail), left + size * MAX_STRETCH));
+    }
+    const stretch = (end - left) / size - 1;
+    const h = lerp(from.h, to.h, mid) * (1 - Math.min(0.14, stretch * 0.12)); // a long drop gets a little thinner
     const cy = lerp(from.y + from.h / 2, to.y + to.h / 2, mid);
     shown = { x: left, y: cy - h / 2, w: end - left, h };
     place(shown);
-    if (right ? end >= to.x + to.w * 0.6 : left <= to.x + to.w * 0.4) el.classList.remove('glider-wait');
-    if (glide.fromEl && (right ? left >= from.x + from.w - 1 : end <= from.x + 1)) glide.fromEl.classList.remove('glider-hold');
-    if (t < 520) { requestAnimationFrame(stepGlide); return; }
+    panel.querySelectorAll('.dock-item:not(.dock-add)').forEach((item) => {
+      const over = left < item.offsetLeft + item.offsetWidth - 6 && end > item.offsetLeft + 6;
+      item.classList.toggle('glider-over', over);
+      if (over) item.classList.remove('glider-wait');
+    });
+    if (t < run + LAG) { requestAnimationFrame(stepGlide); return; }
     glide = null;
     clearMarks();
     shown = to;
@@ -88,9 +101,9 @@ function createLiquid({ panel, dock, tilt: tiltWanted = false }) {
     if (animate && shown && previous !== el && !reduce.matches) {
       if (!glide) requestAnimationFrame(stepGlide);
       clearMarks();
-      if (previous) previous.classList.add('glider-hold');
+      if (previous) previous.classList.add('glider-over');
       el.classList.add('glider-wait');
-      glide = { from: shown, fromEl: previous, toEl: el, start: performance.now() };
+      glide = { from: shown, toEl: el, start: performance.now() };
       return;
     }
     if (glide) return; // the running slide already follows the item

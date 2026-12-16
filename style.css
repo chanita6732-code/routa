@@ -169,7 +169,7 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
 /* ---------- Brand ---------- */
 .brand-mark {
   width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0;
-  background: url("icons/icon.svg?v=2.6.9") center / cover no-repeat;
+  background: url("icons/icon.svg?v=2.6.10") center / cover no-repeat;
   box-shadow: 0 6px 16px rgba(91, 69, 224, .35);
 }
 .brand-mark.lg { width: 44px; height: 44px; border-radius: 11px; }
@@ -299,17 +299,19 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
 }
 /* Scrolling down shrinks the dock a little (liquid.js); it stays tappable */
 .dock.is-compact .dock-panel { transform: scale(.84); opacity: .9; }
-/* Glass blob behind the active item; liquid.js slides it between items */
+/* Glass drop over the active item (icons show through); liquid.js runs it between items */
 .dock-glider {
-  position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none;
+  position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none;
   border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
   background: var(--glass-sheen), var(--accent-soft);
   box-shadow: var(--glass-rim), 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 .dock-glider[hidden] { display: none; }
 .has-glider .dock-item { z-index: 1; }
-/* The glider is the active item's frame; liquid.js holds it on the item being left until the glider is gone */
-.has-glider .dock-item.active:not(.glider-wait), .has-glider .dock-item.glider-hold { background: transparent; border-color: transparent; box-shadow: none; }
+/* The glider is the frame of the item it covers (liquid.js marks the items it passes over) */
+/* The item it's heading to looks like any other item until the drop reaches it */
+.has-glider .dock-item.active.glider-wait { background: var(--glass-sheen), color-mix(in srgb, var(--surface-2) 55%, transparent); border-color: var(--glass-border); color: var(--text-2); }
+.has-glider .dock-item.active:not(.glider-wait), .has-glider .dock-item.glider-over:not(.dock-add) { background: transparent; border-color: transparent; box-shadow: none; }
 .has-glider .dock-item.active::after { display: none; }
 .dock-item {
   position: relative; flex-shrink: 0;
