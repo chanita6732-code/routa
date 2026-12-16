@@ -25,6 +25,10 @@
 const CONFIG = window.ROUTA_CONFIG || {};
 const cloudConfigured = () => Boolean(CONFIG.firebase && CONFIG.firebase.apiKey && CONFIG.firebase.projectId && window.firebase && typeof window.firebase.initializeApp === 'function');
 
+// Liquid glass lens (#liquid-lens in index.html): Chromium only, since other browsers can't use an SVG filter
+// on what's behind an element and would show the dock blank; mouse devices only, since it's heavy for phones
+if (navigator.userAgentData?.brands?.some((b) => b.brand === 'Chromium') && matchMedia('(hover: hover)').matches) document.documentElement.classList.add('lens');
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 

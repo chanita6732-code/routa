@@ -52,6 +52,16 @@
   --hm-3: #6f5ce6;
   --hm-4: #b1a4ff;
   --skip-stripe: rgba(255, 255, 255, .10);
+  /* Liquid glass: dock, topbar buttons, modals (tint + blur + light rim + top sheen) */
+  --glass-tint: color-mix(in srgb, var(--surface) 55%, transparent);
+  --glass-tint-strong: color-mix(in srgb, var(--surface) 80%, transparent); /* modals: text-heavy */
+  --glass-border: rgba(255, 255, 255, .10);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 -1px 0 rgba(255, 255, 255, .05);
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, 0) 45%);
+  --glass-blur: blur(16px) saturate(170%);
+  --card-glass: color-mix(in srgb, var(--surface) 86%, transparent); /* cards: barely see-through, text stays crisp */
+  --card-rim: inset 0 1px 0 rgba(255, 255, 255, .06);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
   color-scheme: dark;
 }
 
@@ -88,6 +98,13 @@
   --hm-3: #7560e8;
   --hm-4: #3f2fb5;
   --skip-stripe: rgba(21, 25, 54, .08);
+  --glass-tint: rgba(255, 255, 255, .55);
+  --glass-tint-strong: rgba(255, 255, 255, .9);
+  --glass-border: rgba(21, 25, 54, .08);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(21, 25, 54, .04);
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 50%);
+  --card-glass: rgba(255, 255, 255, .84);
+  --card-rim: inset 0 1px 0 rgba(255, 255, 255, .9);
   color-scheme: light;
 }
 
@@ -147,7 +164,7 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
 /* ---------- Brand ---------- */
 .brand-mark {
   width: 28px; height: 28px; border-radius: 7px; flex-shrink: 0;
-  background: url("icons/icon.svg?v=2.6.4") center / cover no-repeat;
+  background: url("icons/icon.svg?v=2.6.5") center / cover no-repeat;
   box-shadow: 0 6px 16px rgba(91, 69, 224, .35);
 }
 .brand-mark.lg { width: 44px; height: 44px; border-radius: 11px; }
@@ -224,11 +241,12 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
 /* Sync status */
 .sync-pill {
   display: inline-flex; align-items: center; gap: 8px; min-height: 36px;
-  padding: 0 12px; border-radius: 99px; border: 1px solid var(--border); font-size: 12.5px; color: var(--muted);
-  background: color-mix(in srgb, var(--surface) 80%, transparent); white-space: nowrap;
-  transition: background .15s, color .15s;
+  padding: 0 12px; border-radius: 99px; border: 1px solid var(--glass-border); font-size: 12.5px; color: var(--muted);
+  white-space: nowrap;
+  transition: background .15s, color .15s, transform .45s var(--spring);
 }
-.sync-pill:hover { background: var(--surface-2); color: var(--text-2); }
+.sync-pill:hover { color: var(--text-2); }
+.sync-pill:active { transform: scale(.94); transition-duration: .15s, .15s, .08s; }
 .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; transition: background .3s; }
 [data-sync="synced"] .sync-dot { background: #4ade80; }
 [data-sync="syncing"] .sync-dot { background: var(--accent); animation: blink 1s ease-in-out infinite; }
@@ -249,7 +267,7 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
 .topbar h1 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
 .subtitle { color: var(--text-2); margin-top: 4px; }
 .topbar-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-.theme-btn { border: 1px solid var(--border); border-radius: 50%; background: color-mix(in srgb, var(--surface) 80%, transparent); }
+.theme-btn { border: 1px solid var(--glass-border); border-radius: 50%; }
 .avatar-btn { border-radius: 50%; transition: transform .15s; }
 .avatar-btn:hover { transform: scale(1.05); }
 
@@ -269,22 +287,20 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
   pointer-events: auto;
   display: flex; align-items: flex-end; gap: 14px;
   height: calc(var(--dock-size) + 18px); padding: 0 10px 9px;
-  border-radius: 20px; border: 1px solid var(--border-strong);
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-  box-shadow: var(--shadow-lg);
+  border-radius: 20px; border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-rim), var(--shadow-lg);
 }
 .dock-item {
   position: relative; flex-shrink: 0;
   width: var(--dock-size); height: var(--dock-size);
   display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 14px; border: 1px solid var(--border-strong);
-  background: var(--surface-2); color: var(--text-2);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .12), 0 2px 4px -1px rgba(0, 0, 0, .08);
-  transition: background .15s, color .15s, border-color .15s;
+  border-radius: 14px; border: 1px solid var(--glass-border);
+  background: var(--glass-sheen), color-mix(in srgb, var(--surface-2) 55%, transparent); color: var(--text-2);
+  box-shadow: var(--glass-rim), 0 4px 6px -1px rgba(0, 0, 0, .12), 0 2px 4px -1px rgba(0, 0, 0, .08);
+  transition: background .15s, color .15s, border-color .15s, transform .45s var(--spring);
 }
 @media (hover: hover) { .dock-item:hover { color: var(--text); border-color: var(--accent); } } /* touch keeps :hover after a tap */
-.dock-item:active { filter: brightness(1.15); }
+.dock-item:active { filter: brightness(1.15); transform: scale(.88); transition-duration: .15s, .15s, .15s, .08s; }
 .dock-item.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 .dock-item.active::after { content: ""; position: absolute; bottom: -7px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--accent); }
 .dock-add { background: var(--grad); color: #fff; border-color: transparent; }
@@ -300,8 +316,8 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
 }
 .dock-item:hover .dock-label, .dock-item:focus-visible .dock-label { opacity: 1; transform: translate(-50%, -10px); }
 @media (hover: none) { .dock-label { display: none; } }
-/* Blurring what's behind the dock is redone on every frame of the moving background: too heavy for phones */
-@media (hover: none) { .dock-panel { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--surface) 94%, transparent); } }
+/* The blur is redone on every frame of the drifting background: keep it lighter on phones and tablets */
+@media (hover: none) { .dock-panel, .theme-btn, .sync-pill { --glass-blur: blur(12px) saturate(160%); } }
 @media (max-width: 760px) {
   .dock { bottom: calc(8px + env(safe-area-inset-bottom)); }
   .dock-panel { gap: 6px; padding: 0 8px 7px; height: calc(var(--dock-size) + 14px); border-radius: 18px; }
@@ -310,16 +326,30 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
   .dock-icon { width: 50%; height: 50%; }
 }
 
+/* ---------- Liquid glass (dock, topbar buttons) ----------
+   Modals use the same recipe with a denser tint (see Modals). Tokens: --glass-* above. */
+.dock-panel, .theme-btn, .sync-pill {
+  background: var(--glass-sheen), var(--glass-tint);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.theme-btn, .sync-pill { box-shadow: var(--glass-rim); }
+html.lens .dock-panel { -webkit-backdrop-filter: url(#liquid-lens) var(--glass-blur); backdrop-filter: url(#liquid-lens) var(--glass-blur); }
+.topbar .theme-btn:hover, .sync-pill:hover { background: var(--glass-sheen), var(--glass-tint-strong); }
+/* No backdrop blur in this browser: see-through glass would just look faded, so make it nearly solid */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, :root[data-theme] { --glass-tint: color-mix(in srgb, var(--surface) 94%, transparent); --glass-tint-strong: var(--surface); }
+}
+
 /* ---------- Buttons ---------- */
 .btn {
   position: relative;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 40px; padding: 0 16px; border-radius: 11px;
   font-weight: 600; font-size: 14px; white-space: nowrap;
-  transition: background .15s, border-color .15s, transform .1s, color .15s, box-shadow .2s, filter .15s;
+  transition: background .15s, border-color .15s, transform .45s var(--spring), color .15s, box-shadow .2s, filter .15s;
   user-select: none;
 }
-.btn:active { transform: scale(.97); }
+.btn:active { transform: scale(.96); transition-duration: .15s, .15s, .08s; }
 .btn .i { width: 16px; height: 16px; }
 .btn.sm { height: 34px; padding: 0 12px; font-size: 13px; }
 .btn-primary { background: var(--grad); color: var(--accent-ink); box-shadow: 0 6px 18px rgba(91, 69, 224, .28); }
@@ -337,10 +367,10 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
 .icon-btn {
   width: 36px; height: 36px; border-radius: 10px;
   display: inline-grid; place-items: center; color: var(--text-2);
-  transition: background .15s, color .15s, transform .1s;
+  transition: background .15s, color .15s, transform .45s var(--spring);
 }
 .icon-btn:hover { background: var(--surface-2); color: var(--text); }
-.icon-btn:active { transform: scale(.94); }
+.icon-btn:active { transform: scale(.9); transition-duration: .15s, .15s, .08s; }
 .icon-btn[disabled] { opacity: .35; pointer-events: none; }
 .icon-btn .i { width: 18px; height: 18px; }
 .icon-btn.danger:hover { color: var(--danger); background: var(--danger-soft); }
@@ -362,11 +392,11 @@ code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(-
 
 /* ---------- Cards ---------- */
 .card {
-  background: var(--surface);
+  background: var(--card-glass);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 20px;
-  box-shadow: var(--shadow);
+  box-shadow: var(--card-rim), var(--shadow);
   min-width: 0;
   transition: background-color .3s var(--ease), border-color .3s;
 }
@@ -790,8 +820,9 @@ button.cell:active { transform: scale(.88); }
 /* ---------- Modals ---------- */
 .modal {
   width: min(560px, calc(100vw - 32px)); max-height: calc(var(--vh) - 48px);
-  padding: 0; border: 1px solid var(--border); border-radius: var(--radius-lg);
-  background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg);
+  padding: 0; border: 1px solid var(--glass-border); border-radius: var(--radius-lg);
+  background: var(--glass-sheen), var(--glass-tint-strong); color: var(--text); box-shadow: var(--glass-rim), var(--shadow-lg);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   overflow: hidden;
 }
 .modal[open] { display: flex; flex-direction: column; animation: modalIn .28s var(--ease); }
@@ -803,7 +834,7 @@ button.cell:active { transform: scale(.88); }
 .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 12px; }
 .modal-head h2 { font-size: 18px; font-weight: 600; }
 .modal-body { padding: 4px 20px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; overscroll-behavior: contain; }
-.modal-foot { display: flex; align-items: center; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--border); background: var(--surface); }
+.modal-foot { display: flex; align-items: center; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--glass-border); }
 .confirm { align-items: center; text-align: center; padding-top: 28px; gap: 8px; }
 .confirm h2 { font-size: 17px; }
 .confirm-icon { width: 44px; height: 44px; padding: 11px; border-radius: 50%; background: var(--danger-soft); color: var(--danger); margin-bottom: 6px; }
@@ -838,7 +869,10 @@ button.cell:active { transform: scale(.88); }
     .view { view-transition-name: page; animation: none; }
     #headerTitle { view-transition-name: page-title; }
     #headerSubtitle { view-transition-name: page-sub; }
-    .dock { view-transition-name: dock; } /* named so it stays above the moving page */
+    /* Named so it stays above the moving page. Only while a transition runs (route() sets data-nav):
+       a named element can't blur what's behind it, so the glass would turn flat */
+    html[data-nav] .dock { view-transition-name: dock; }
+    html[data-nav] .dock-panel { background: var(--glass-sheen), var(--glass-tint-strong); }
 
     ::view-transition-old(root), ::view-transition-old(dock) { display: none; }
     ::view-transition-new(root), ::view-transition-new(dock) { animation: none; mix-blend-mode: normal; }
@@ -930,7 +964,7 @@ button.cell:active { transform: scale(.88); }
     --glow-padding: 40px;
     --cone-spread: 25;
     --fill-opacity: .5;
-    --card-bg: var(--surface);
+    --card-bg: var(--card-glass);
     --glow-mesh:
       radial-gradient(at 80% 55%, var(--glow-1) 0px, transparent 50%),
       radial-gradient(at 69% 34%, var(--glow-2) 0px, transparent 50%),
@@ -1129,7 +1163,7 @@ button.cell:active { transform: scale(.88); }
   /* Modals become bottom sheets */
   .modal { width: 100vw; max-width: 100vw; max-height: calc(var(--vh) * .92); margin: auto 0 0; border-radius: 20px 20px 0 0; border-bottom: 0; }
   .modal[open] { animation: sheetIn .32s var(--ease); }
-  .modal-sm { margin: auto; border-radius: var(--radius-lg); width: calc(100vw - 32px); border-bottom: 1px solid var(--border); }
+  .modal-sm { margin: auto; border-radius: var(--radius-lg); width: calc(100vw - 32px); border-bottom: 1px solid var(--glass-border); }
   .modal-sm[open] { animation: modalIn .28s var(--ease); }
   .modal-foot { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
   .modal-foot .btn { flex: 1; }

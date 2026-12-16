@@ -8,8 +8,8 @@
   <title>Routa — Habit Tracker</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" href="icons/icon.svg?v=2.6.4" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icons/icon-apple-180.png?v=2.6.4" />
+  <link rel="icon" href="icons/icon.svg?v=2.6.5" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-apple-180.png?v=2.6.5" />
   <!-- Opens full screen, without browser bars, when added to a phone's home screen -->
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -26,7 +26,7 @@
   </script>
   <link rel="stylesheet" href="vendor/inter-font.css" />
   <link rel="stylesheet" href="vendor/noto-sans-thai-font.css" />
-  <link rel="stylesheet" href="style.css?v=2.6.4" />
+  <link rel="stylesheet" href="style.css?v=2.6.5" />
 </head>
 <body>
   <!-- Shared SVG gradient used by progress rings -->
@@ -127,6 +127,15 @@
   <div class="app" id="app" hidden>
     <!-- Decorative hexagon grid behind every app page (shapegrid.js) -->
     <div class="shapegrid app-grid" id="appGrid" aria-hidden="true" style="position:fixed;inset:0;overflow:hidden;pointer-events:none"></div>
+    <!-- Liquid glass lens: bends the background near the dock's edges. Used only where script.js adds html.lens (Chromium with a mouse) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <filter id="liquid-lens" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+        <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="mapX" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23f00'/%3E%3Cstop offset='.1' stop-color='%23800000'/%3E%3Cstop offset='.9' stop-color='%23800000'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3Crect width='100' height='100' fill='url(%23g)'/%3E%3C/svg%3E"/>
+        <feImage x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="mapY" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230f0'/%3E%3Cstop offset='.2' stop-color='%23008000'/%3E%3Cstop offset='.8' stop-color='%23008000'/%3E%3Cstop offset='1' stop-color='%23000'/%3E%3C/linearGradient%3E%3Crect width='100' height='100' fill='url(%23g)'/%3E%3C/svg%3E"/>
+        <feBlend in="mapX" in2="mapY" mode="screen" result="map"/>
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="0.06" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </svg>
     <!-- ============ Sidebar (desktop / tablet) ============ -->
     <!-- ============ Main ============ -->
     <main class="main" id="main">
@@ -689,17 +698,17 @@
   <!-- All scripts are local: the app works offline and never waits on a CDN.
        ?v= must match CACHE in sw.js; change both on every deploy so no browser mixes old and new files. -->
   <script src="config.js"></script>
-  <script src="i18n.js?v=2.6.4"></script>
+  <script src="i18n.js?v=2.6.5"></script>
   <script src="vendor/firebase-app-compat.js" defer></script>
   <script src="vendor/firebase-auth-compat.js" defer></script>
   <script src="vendor/firebase-firestore-compat.js" defer></script>
   <script src="vendor/chart.umd.min.js" defer></script>
-  <script src="shapegrid.js?v=2.6.4" defer></script>
-  <script src="clickspark.js?v=2.6.4" defer></script>
-  <script src="borderglow.js?v=2.6.4" defer></script>
-  <script src="dock.js?v=2.6.4" defer></script>
-  <script src="gooeynav.js?v=2.6.4" defer></script>
-  <script src="celebrate.js?v=2.6.4" defer></script>
-  <script src="script.js?v=2.6.4" defer></script>
+  <script src="shapegrid.js?v=2.6.5" defer></script>
+  <script src="clickspark.js?v=2.6.5" defer></script>
+  <script src="borderglow.js?v=2.6.5" defer></script>
+  <script src="dock.js?v=2.6.5" defer></script>
+  <script src="gooeynav.js?v=2.6.5" defer></script>
+  <script src="celebrate.js?v=2.6.5" defer></script>
+  <script src="script.js?v=2.6.5" defer></script>
 </body>
 </html>
